@@ -134,7 +134,8 @@ export default function IntroScreen() {
           <TouchableOpacity
             onPress={() => router.replace("/(tabs)/Home")}
             activeOpacity={0.9}
-            className="bg-white h-20 rounded-full items-center justify-center shadow-lg"
+            className="bg-white rounded-full items-center justify-center shadow-lg"
+            style={{ height: 60 }}
           >
             <Text className="text-black font-black text-xl">Go ahead!</Text>
           </TouchableOpacity>
