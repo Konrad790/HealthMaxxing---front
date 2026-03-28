@@ -7,7 +7,7 @@ import { MyDayScreen } from '../screens/MyDayScreen';
 import { HealthOverviewScreen } from '../screens/HealthOverviewScreen';
 import { View, Text } from 'react-native';
 import { Colors } from '../constants/theme';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();

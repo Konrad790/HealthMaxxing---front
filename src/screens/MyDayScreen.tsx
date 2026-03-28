@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { MotiView } from 'moti';
 import { Colors } from '../constants/theme';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 const EnergyScore = () => (
   <View className="bg-card p-6 rounded-3xl mb-6 border border-lightGrey/50">

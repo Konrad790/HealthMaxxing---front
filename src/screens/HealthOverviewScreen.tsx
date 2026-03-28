@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import { MotiView } from 'moti';
 import { Colors } from '../constants/theme';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Svg, { Path, Circle } from 'react-native-svg';
 
 const ChartCard = ({ title, value, unit, color, data }: { title: string, value: string, unit: string, color: string, data: number[] }) => {
