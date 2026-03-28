@@ -1,7 +1,5 @@
 import React from "react";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
-import { BlurView } from "expo-blur";
-import { StyleSheet } from "react-native";
 
 export default function TabsLayout() {
   return (

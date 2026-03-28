@@ -131,8 +131,15 @@ export default function MyDayScreen() {
         showsVerticalScrollIndicator={false}
         className="flex-1 px-4"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 100, paddingTop: 16 }}
+        contentContainerStyle={{ paddingBottom: 100, paddingTop: 32 }}
       >
+        <Text
+          className="text-white font-black tracking-tight mb-6 mt-2"
+          style={{ fontSize: 32 }}
+        >
+          Hi, Tomas
+        </Text>
+
         <EnergyScore />
 
         <Text className="text-white text-2xl font-black mb-8 tracking-tight">
