@@ -5,14 +5,19 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        pink: '#FF2D85',
-        green: '#00F59B',
-        yellow: '#FFFF00',
-        blue: '#38C1FF',
+        neonGreen: '#CCFF00',
+        brightPink: '#FF2D85',
+        electricBlue: '#38C1FF',
+        vividYellow: '#FFD600',
+        bgBlack: '#000000',
         card: '#121212',
         grey: '#1C1C1E',
         lightGrey: '#2C2C2E',
         textDim: '#8E8E93',
+      },
+      borderRadius: {
+        '4xl': '32px',
+        '5xl': '40px',
       },
     },
   },

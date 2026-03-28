@@ -8,57 +8,66 @@ const { width } = Dimensions.get('window');
 
 const StarGraphic = () => {
   return (
-    <MotiView
-      from={{ opacity: 0, scale: 0.5, rotate: '0deg' }}
-      animate={{ opacity: 1, scale: 1, rotate: '15deg' }}
-      transition={{ type: 'timing', duration: 1500 }}
-      style={{ alignItems: 'center', justifyContent: 'center' }}
-    >
-      <Svg width={300} height={300} viewBox="0 0 100 100">
-        <Path
-          d="M50 0 L53 47 L100 50 L53 53 L50 100 L47 53 L0 50 L47 47 Z"
-          fill={Colors.pink}
-        />
-        <Path
-          d="M50 10 L51.5 48.5 L90 50 L51.5 51.5 L50 90 L48.5 51.5 L10 50 L48.5 48.5 Z"
-          fill={Colors.white}
-          opacity={0.3}
-        />
-      </Svg>
-    </MotiView>
+    <View className="items-center justify-center">
+      <MotiView
+        from={{ opacity: 0, scale: 0.5, rotate: '0deg' }}
+        animate={{ opacity: 1, scale: 1, rotate: '0deg' }}
+        transition={{ type: 'timing', duration: 1500 }}
+        style={{ position: 'absolute' }}
+      >
+        <Svg width={300} height={300} viewBox="0 0 100 100">
+          <Path
+            d="M50 0 L52 48 L100 50 L52 52 L50 100 L48 52 L0 50 L48 48 Z"
+            fill={Colors.pink}
+            opacity={0.5}
+          />
+        </Svg>
+      </MotiView>
+      <MotiView
+        from={{ opacity: 0, scale: 0.3, rotate: '0deg' }}
+        animate={{ opacity: 1, scale: 0.8, rotate: '45deg' }}
+        transition={{ type: 'timing', duration: 2000, delay: 200 }}
+      >
+        <Svg width={300} height={300} viewBox="0 0 100 100">
+          <Path
+            d="M50 0 L52 48 L100 50 L52 52 L50 100 L48 52 L0 50 L48 48 Z"
+            fill={Colors.white}
+          />
+        </Svg>
+      </MotiView>
+    </View>
   );
 };
 
 export const IntroScreen = ({ navigation }: any) => {
   return (
-    <View className="flex-1 bg-black px-6 justify-between py-20">
-      <View className="items-center mt-10">
+    <View className="flex-1 bg-black px-8 justify-between py-24">
+      <View className="items-center mt-12">
         <StarGraphic />
       </View>
 
       <View>
         <MotiText
-          from={{ opacity: 0, translateY: 20 }}
+          from={{ opacity: 0, translateY: 30 }}
           animate={{ opacity: 1, translateY: 0 }}
           transition={{ delay: 500, type: 'timing', duration: 800 }}
-          className="text-white text-5xl font-bold leading-tight"
-          style={{ fontFamily: 'System' }}
+          className="text-white text-5xl font-bold leading-[1.1] tracking-tighter"
         >
           MANAGE YOUR{"\n"}HEALTH IN ONE{"\n"}PLACE
         </MotiText>
 
         <MotiView
-          from={{ opacity: 0, scale: 0.9 }}
+          from={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 1000, type: 'timing', duration: 500 }}
-          className="mt-12"
+          className="mt-16"
         >
           <TouchableOpacity
             onPress={() => navigation.navigate('Main')}
-            activeOpacity={0.8}
-            className="bg-white py-5 rounded-full items-center"
+            activeOpacity={0.9}
+            className="bg-white h-20 rounded-full items-center justify-center shadow-lg"
           >
-            <Text className="text-black font-bold text-lg">Go ahead</Text>
+            <Text className="text-black font-black text-xl">Go ahead!</Text>
           </TouchableOpacity>
         </MotiView>
       </View>

@@ -1,6 +1,10 @@
+import "./global.css";
 import 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import { registerRootComponent } from 'expo';
+import { registerCustomComponents } from './src/utils/nativewind';
+
+registerCustomComponents();
 
 import App from './App';
 

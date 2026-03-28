@@ -24,27 +24,39 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: Colors.background,
+          backgroundColor: '#000000',
           borderTopWidth: 0,
-          height: 85,
-          paddingBottom: 25,
+          height: 100,
+          paddingBottom: 30,
+          paddingTop: 10,
+          borderTopColor: 'transparent',
         },
-        tabBarActiveTintColor: Colors.white,
-        tabBarInactiveTintColor: Colors.textDim,
+        tabBarShowLabel: false,
+        tabBarActiveTintColor: '#000000',
+        tabBarInactiveTintColor: '#8E8E93',
         tabBarIcon: ({ focused, color, size }) => {
           let iconName;
           if (route.name === 'My Day') iconName = focused ? 'sunny' : 'sunny-outline';
           else if (route.name === 'Health') iconName = focused ? 'heart' : 'heart-outline';
           else if (route.name === 'Calendar') iconName = focused ? 'calendar' : 'calendar-outline';
           else iconName = focused ? 'settings' : 'settings-outline';
-          return <Ionicons name={iconName as any} size={24} color={color} />;
+          
+          return (
+            <View className={`w-14 h-14 rounded-full items-center justify-center ${focused ? 'bg-white' : 'bg-transparent'}`}>
+              <Ionicons name={iconName as any} size={24} color={color} />
+            </View>
+          );
         },
       })}
     >
       <Tab.Screen name="My Day" component={MyDayScreen} />
       <Tab.Screen name="Health" component={HealthOverviewScreen} />
-      <Tab.Screen name="Calendar" component={() => <Placeholder name="Calendar" />} />
-      <Tab.Screen name="Settings" component={() => <Placeholder name="Settings" />} />
+      <Tab.Screen name="Calendar">
+        {() => <Placeholder name="Calendar" />}
+      </Tab.Screen>
+      <Tab.Screen name="Settings">
+        {() => <Placeholder name="Settings" />}
+      </Tab.Screen>
     </Tab.Navigator>
   );
 }
