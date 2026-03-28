@@ -1,10 +1,11 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
-import { MotiView, MotiText } from 'moti';
-import { Colors } from '../constants/theme';
-import Svg, { Path } from 'react-native-svg';
+import React from "react";
+import { View, Text, TouchableOpacity, Dimensions } from "react-native";
+import { MotiView, MotiText } from "moti";
+import { Colors } from "../constants/theme";
+import Svg, { Path } from "react-native-svg";
+import { useRouter } from "expo-router";
 
-const { width } = Dimensions.get('window');
+const { width } = Dimensions.get("window");
 
 const HealthGraphic = () => {
   return (
@@ -82,6 +83,9 @@ const HealthGraphic = () => {
           loop: true,
         }}
         className="absolute mr-64"
+        from={{ opacity: 0, scale: 0.3, rotate: "0deg" }}
+        animate={{ opacity: 1, scale: 0.8, rotate: "45deg" }}
+        transition={{ type: "timing", duration: 2000, delay: 200 }}
       >
         <View className="w-2 h-2 rounded-full bg-electricBlue" />
         <View className="w-[1px] h-10 bg-electricBlue/30 mx-auto" />
@@ -106,7 +110,10 @@ const HealthGraphic = () => {
   );
 };
 
-export const IntroScreen = ({ navigation }: any) => {
+//{ navigation }: any
+export const IntroScreen = () => {
+  const router = useRouter();
+
   return (
     <View className="flex-1 bg-black px-8 justify-between py-24">
       <View className="items-center mt-12">
@@ -117,7 +124,7 @@ export const IntroScreen = ({ navigation }: any) => {
         <MotiText
           from={{ opacity: 0, translateY: 30 }}
           animate={{ opacity: 1, translateY: 0 }}
-          transition={{ delay: 500, type: 'timing', duration: 800 }}
+          transition={{ delay: 500, type: "timing", duration: 800 }}
           className="text-white text-5xl font-bold leading-[1.1] tracking-tighter"
         >
           MANAGE YOUR{"\n"}HEALTH IN ONE{"\n"}PLACE
@@ -126,18 +133,15 @@ export const IntroScreen = ({ navigation }: any) => {
         <MotiView
           from={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1000, type: 'timing', duration: 500 }}
+          transition={{ delay: 1000, type: "timing", duration: 500 }}
           className="mt-16"
         >
           <TouchableOpacity
-            onPress={() => navigation.navigate('Main')}
-            activeOpacity={0.9}
-            className="bg-white h-20 rounded-full items-center justify-center shadow-lg"
-          >
+            onPress={() => router.replace("/(tabs)")}
             <Text className="text-black font-black text-xl">Go ahead!</Text>
-          </TouchableOpacity>
-        </MotiView>
-      </View>
+        </TouchableOpacity>
+      </MotiView>
     </View>
+    </View >
   );
 };
