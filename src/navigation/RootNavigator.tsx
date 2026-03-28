@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { IntroScreen } from '../screens/IntroScreen';
 import { MyDayScreen } from '../screens/MyDayScreen';
 import { HealthOverviewScreen } from '../screens/HealthOverviewScreen';
+import { CalendarScreen } from '../screens/CalendarScreen';
 import { View, Text } from 'react-native';
 import { Colors } from '../constants/theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -51,9 +52,7 @@ function MainTabs() {
     >
       <Tab.Screen name="My Day" component={MyDayScreen} />
       <Tab.Screen name="Health" component={HealthOverviewScreen} />
-      <Tab.Screen name="Calendar">
-        {() => <Placeholder name="Calendar" />}
-      </Tab.Screen>
+      <Tab.Screen name="Calendar" component={CalendarScreen} />
       <Tab.Screen name="Settings">
         {() => <Placeholder name="Settings" />}
       </Tab.Screen>

@@ -6,34 +6,101 @@ import Svg, { Path } from 'react-native-svg';
 
 const { width } = Dimensions.get('window');
 
-const StarGraphic = () => {
+const HealthGraphic = () => {
   return (
-    <View className="items-center justify-center">
+    <View className="items-center justify-center h-80">
+      {/* Outer Pulse Rings */}
+      {[1, 2, 3].map((i) => (
+        <MotiView
+          key={i}
+          from={{ opacity: 0.3, scale: 0.8 }}
+          animate={{ opacity: 0, scale: 1.5 }}
+          transition={{
+            type: 'timing',
+            duration: 2500,
+            delay: i * 800,
+            loop: true,
+            repeatReverse: false,
+          }}
+          style={{
+            position: 'absolute',
+            width: 280,
+            height: 280,
+            borderRadius: 140,
+            borderWidth: 2,
+            borderColor: Colors.pink,
+          }}
+        />
+      ))}
+
+      {/* Rotating optimization orbital */}
       <MotiView
-        from={{ opacity: 0, scale: 0.5, rotate: '0deg' }}
-        animate={{ opacity: 1, scale: 1, rotate: '0deg' }}
-        transition={{ type: 'timing', duration: 1500 }}
-        style={{ position: 'absolute' }}
+        from={{ rotate: '0deg' }}
+        animate={{ rotate: '360deg' }}
+        transition={{
+          type: 'timing',
+          duration: 10000,
+          loop: true,
+          repeatReverse: false,
+        }}
+        className="absolute w-72 h-72 rounded-full border border-white/10 items-center justify-start py-2"
       >
-        <Svg width={300} height={300} viewBox="0 0 100 100">
+        <View className="w-3 h-3 rounded-full bg-vividYellow shadow-lg shadow-vividYellow" />
+      </MotiView>
+
+      {/* Central Neon Heart/Core */}
+      <MotiView
+        from={{ scale: 1 }}
+        animate={{ scale: 1.15 }}
+        transition={{
+          type: 'timing',
+          duration: 900,
+          loop: true,
+        }}
+        className="items-center justify-center"
+      >
+        <Svg width={180} height={180} viewBox="0 0 100 100">
+          {/* Outlined Heart Path - Classic and Clean */}
           <Path
-            d="M50 0 L52 48 L100 50 L52 52 L50 100 L48 52 L0 50 L48 48 Z"
-            fill={Colors.pink}
-            opacity={0.5}
+            d="M50 85 C 50 85 5 60 5 30 A 20 20 0 0 1 45 30 L 50 35 L 55 30 A 20 20 0 0 1 95 30 C 95 60 50 85 50 85 Z"
+            fill="transparent"
+            stroke={Colors.neonGreen}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </Svg>
       </MotiView>
+
+      {/* DNA-like floating nodes */}
       <MotiView
-        from={{ opacity: 0, scale: 0.3, rotate: '0deg' }}
-        animate={{ opacity: 1, scale: 0.8, rotate: '45deg' }}
-        transition={{ type: 'timing', duration: 2000, delay: 200 }}
+        from={{ opacity: 0.2, translateY: -20 }}
+        animate={{ opacity: 0.8, translateY: 20 }}
+        transition={{
+          type: 'timing',
+          duration: 3000,
+          loop: true,
+        }}
+        className="absolute mr-64"
       >
-        <Svg width={300} height={300} viewBox="0 0 100 100">
-          <Path
-            d="M50 0 L52 48 L100 50 L52 52 L50 100 L48 52 L0 50 L48 48 Z"
-            fill={Colors.white}
-          />
-        </Svg>
+        <View className="w-2 h-2 rounded-full bg-electricBlue" />
+        <View className="w-[1px] h-10 bg-electricBlue/30 mx-auto" />
+        <View className="w-4 h-4 rounded-full bg-electricBlue shadow-xl" />
+      </MotiView>
+
+      <MotiView
+        from={{ opacity: 0.2, translateY: 20 }}
+        animate={{ opacity: 0.8, translateY: -20 }}
+        transition={{
+          type: 'timing',
+          duration: 3500,
+          loop: true,
+        }}
+        className="absolute ml-64"
+      >
+        <View className="w-4 h-4 rounded-full bg-pink shadow-xl" />
+        <View className="w-[1px] h-10 bg-pink/30 mx-auto" />
+        <View className="w-2 h-2 rounded-full bg-pink" />
       </MotiView>
     </View>
   );
@@ -43,7 +110,7 @@ export const IntroScreen = ({ navigation }: any) => {
   return (
     <View className="flex-1 bg-black px-8 justify-between py-24">
       <View className="items-center mt-12">
-        <StarGraphic />
+        <HealthGraphic />
       </View>
 
       <View>

@@ -8,36 +8,37 @@ import Svg, { Path, Circle } from 'react-native-svg';
 const ChartCard = ({ title, value, unit, color, data }: { title: string, value: string, unit: string, color: string, data: number[] }) => {
   return (
     <MotiView
-      from={{ opacity: 0, translateY: 20 }}
-      animate={{ opacity: 1, translateY: 0 }}
+      from={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
       transition={{ type: 'timing', duration: 600 }}
-      className="bg-card p-7 rounded-4xl mb-6 border border-lightGrey/30"
+      style={{ backgroundColor: color }}
+      className="pt-7 pb-5 rounded-[36px] mb-2 overflow-hidden"
     >
-      <View className="flex-row justify-between items-start mb-6">
+      <View className="flex-row justify-between items-start mb-6 px-7">
         <View>
-          <Text className="text-white text-xl font-black tracking-tight">{title}</Text>
-          <Text className="text-textDim text-sm mt-1">Last 7 days</Text>
+          <Text className="text-black text-[22px] font-black tracking-tight leading-7">{title}</Text>
+          <Text className="text-black/60 text-[10px] font-bold uppercase tracking-widest">Status: Optimized</Text>
         </View>
         <View className="items-end">
-          <Text style={{ color }} className="text-3xl font-black">{value}</Text>
-          <Text className="text-textDim text-xs font-bold uppercase tracking-widest">{unit}</Text>
+          <Text className="text-black text-2xl font-black">{value}</Text>
+          <Text className="text-black/60 text-[9px] font-bold uppercase tracking-widest">{unit}</Text>
         </View>
       </View>
-      
-      {/* Mini Chart Area */}
-      <View className="h-32 w-full">
-        <Svg width="100%" height="100%" viewBox="0 0 100 40">
+
+      {/* Mini Chart Area - Now Full Width */}
+      <View className="w-full">
+        <Svg width="100%" height="65" viewBox="0 0 100 40" preserveAspectRatio="none">
           <Path
             d={`M0 35 Q 25 5, 50 30 T 100 15`}
             fill="transparent"
-            stroke={color}
+            stroke="rgba(0,0,0,0.8)"
             strokeWidth="4"
             strokeLinecap="round"
           />
         </Svg>
-        <View className="flex-row justify-between mt-4">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-            <Text key={day} className="text-textDim text-[10px] font-bold">{day}</Text>
+        <View className="flex-row justify-between mt-4 px-7">
+          {['Su', 'Ma', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
+            <Text key={day} className="text-black/60 text-[10px] font-black">{day}</Text>
           ))}
         </View>
       </View>
@@ -78,7 +79,7 @@ export const HealthOverviewScreen = () => {
         <ChartCard title="Sleep Score" value="82" unit="/100" color={Colors.blue} data={[20, 30]} />
         <ChartCard title="Resting Heart Rate" value="62" unit="bpm" color={Colors.pink} data={[20, 30]} />
         <ChartCard title="Blood Sugar" value="95" unit="mg/dL" color={Colors.neonGreen} data={[20, 30]} />
-        
+
         <Text className="text-white text-2xl font-black mt-8 mb-6 tracking-tight">AI Insights</Text>
         <HistoryItem title="Morning Workout" subtitle="Heart rate variability low" time="Today, 7:00 AM" color={Colors.blue} />
         <HistoryItem title="Power Nap" subtitle="Sleep debt from last night" time="Yesterday, 2:50 PM" color={Colors.pink} />
