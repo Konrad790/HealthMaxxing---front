@@ -5,42 +5,35 @@ import { StyleSheet } from "react-native";
 
 export default function TabsLayout() {
   return (
-    <NativeTabs
-      screenOptions={{
-        headerComponent: undefined,
-        headerShown: true,
-        headerTransparent: true,
-        headerLargeTitle: true,
-        headerBackground: () => (
-          <BlurView
-            intensity={100}
-            tint="dark"
-            style={StyleSheet.absoluteFill}
-          />
-        ),
-        headerTitleStyle: { color: "white" },
-        headerLargeTitleStyle: { color: "white", fontWeight: "900" },
-        tabBarTranslucent: true,
-        tabBarActiveTintColor: "white",
-        tabBarInactiveTintColor: "#8E8E93",
-      }}
-    >
-      <NativeTabs.Trigger
-        name="index"
-        options={{
-          title: "Hi, Tomas",
-          tabBarIcon: ({ focused }) => ({
-            sfSymbol: focused ? "sun.max.fill" : "sun.max",
-          }),
-        }}
-      />
-      <NativeTabs.Trigger
-        name="Health"
-        options={{
-          title: "Overview",
-          icon: "heart",
-        }}
-      />
+    <NativeTabs>
+      <NativeTabs.Trigger name="Home">
+        <NativeTabs.Trigger.Label>My day</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "house", selected: "house.fill" }}
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="Health">
+        <NativeTabs.Trigger.Label>Health</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "heart", selected: "heart.fill" }}
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="Calendar">
+        <NativeTabs.Trigger.Label>Calendar</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="calendar" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="Settings">
+        <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{
+            default: "person.crop.circle",
+            selected: "person.crop.circle.fill",
+          }}
+        />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

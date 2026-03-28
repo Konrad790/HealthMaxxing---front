@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { MotiView } from 'moti';
-import { Colors } from '../constants/theme';
+import { Colors } from '../../src/constants/theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 const { width } = Dimensions.get('window');
@@ -235,7 +235,7 @@ const UpcomingCard = ({ event }: { event: CalendarEvent }) => (
   </MotiView>
 );
 
-export const CalendarScreen = () => {
+export default function CalendarScreen() {
   const [selectedDay, setSelectedDay] = useState(4); // default Friday (today)
   const [isTodayCollapsed, setIsTodayCollapsed] = useState(false);
   const todayEvents = EVENTS.filter(e => e.day === selectedDay);
@@ -328,4 +328,4 @@ export const CalendarScreen = () => {
       </ScrollView>
     </View>
   );
-};
+}

@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { MotiView, MotiText } from "moti";
-import { Colors } from "../constants/theme";
+import { Colors } from "../../src/constants/theme";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 const EnergyScore = () => (
@@ -124,7 +124,7 @@ const TimelineItem = ({
   );
 };
 
-export const MyDayScreen = () => {
+export default function MyDayScreen() {
   return (
     <View className="flex-1 bg-black">
       <ScrollView
@@ -158,4 +158,4 @@ export const MyDayScreen = () => {
       </ScrollView>
     </View>
   );
-};
+}
