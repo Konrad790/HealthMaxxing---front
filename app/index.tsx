@@ -4,6 +4,7 @@ import { MotiView, MotiText } from "moti";
 import { Colors } from "../src/constants/theme";
 import Svg, { Path } from "react-native-svg";
 import { useRouter } from "expo-router";
+import { useAuth } from "../src/context/AuthContext";
 
 const { width } = Dimensions.get("window");
 
@@ -108,6 +109,15 @@ const HealthGraphic = () => {
 
 export default function IntroScreen() {
   const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
+
+  const handleContinue = () => {
+    if (isAuthenticated) {
+      router.replace("/(tabs)/Home");
+    } else {
+      router.replace("/auth");
+    }
+  };
 
   return (
     <View className="flex-1 bg-black px-8 justify-between py-24">
@@ -132,12 +142,14 @@ export default function IntroScreen() {
           className="mt-16"
         >
           <TouchableOpacity
-            onPress={() => router.replace("/(tabs)/Home")}
+            onPress={handleContinue}
             activeOpacity={0.9}
             className="bg-white rounded-full items-center justify-center shadow-lg"
             style={{ height: 60 }}
           >
-            <Text className="text-black font-black text-xl">Go ahead!</Text>
+            <Text className="text-black font-black text-xl">
+              {isLoading ? "Loading..." : "Go ahead!"}
+            </Text>
           </TouchableOpacity>
         </MotiView>
       </View>
