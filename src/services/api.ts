@@ -1,5 +1,30 @@
-// Change this to your backend URL (use your machine's local IP for device testing)
-const API_BASE_URL = 'http://localhost:8000';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
+
+const getBackendUrl = () => {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+  
+  // Dynamically extract the IP address of the machine running Expo CLI Metro server
+  const hostUri = Constants.expoConfig?.hostUri || (Constants as any).experienceUrl || '';
+  if (hostUri) {
+    const hostIp = hostUri.split(':')[0];
+    if (hostIp && hostIp !== 'localhost' && hostIp !== '127.0.0.1') {
+      return `http://${hostIp}:8000`;
+    }
+  }
+
+  if (Platform.OS === 'android') {
+    return 'http://10.0.2.2:8000';
+  }
+
+  // Fallback to active host LAN IP address
+  return 'http://192.168.10.228:8000';
+};
+
+export const API_BASE_URL = getBackendUrl();
+console.log('[API] Target API_BASE_URL:', API_BASE_URL);
 
 // --- In-Memory Token Store (no extra dependencies) ---
 let _accessToken: string | null = null;

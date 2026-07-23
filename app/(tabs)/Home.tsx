@@ -1,8 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, RefreshControl } from 'react-native';
-import { MotiView, MotiText } from 'moti';
-import { Colors } from '../../src/constants/theme';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import React, { useState, useCallback } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, RefreshControl, StyleSheet } from 'react-native';
 import { useAuth } from '../../src/context/AuthContext';
 import {
   generateRecommendations,
@@ -10,355 +7,7 @@ import {
   type PlannedAction,
   type RecommendationResponse,
 } from '../../src/services/api';
-
-const ACTION_COLORS: Record<string, string> = {
-  walk: Colors.neonGreen,
-  nap: Colors.electricBlue,
-  meal: Colors.yellow,
-  bedtime: Colors.pink,
-};
-
-const ACTION_ICONS: Record<string, string> = {
-  walk: 'walk',
-  nap: 'moon',
-  meal: 'restaurant',
-  bedtime: 'bed',
-};
-
-const EnergyScore = ({ summary }: { summary: string | null }) => {
-  // Derive a score from summary or show default
-  const score = summary ? (summary.toLowerCase().includes('good') || summary.toLowerCase().includes('positive') ? 82 : summary.toLowerCase().includes('moderate') ? 65 : 48) : 72;
-  const optimization = score >= 75 ? 'High' : score >= 50 ? 'Moderate' : 'Low';
-  const scoreColor = score >= 75 ? Colors.neonGreen : score >= 50 ? Colors.yellow : Colors.pink;
-
-  return (
-    <View
-      style={{
-        backgroundColor: scoreColor,
-        padding: 24,
-        borderRadius: 28,
-        marginBottom: 24,
-      }}
-    >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
-        <View>
-          <Text style={{ color: '#000', fontSize: 22, fontWeight: '900', letterSpacing: -0.5 }}>
-            Energy Score
-          </Text>
-          <Text
-            style={{
-              color: 'rgba(0,0,0,0.5)',
-              fontSize: 10,
-              fontWeight: '800',
-              textTransform: 'uppercase',
-              letterSpacing: 2,
-            }}
-          >
-            Active Status
-          </Text>
-        </View>
-        <View
-          style={{
-            width: 48,
-            height: 48,
-            backgroundColor: '#000',
-            borderRadius: 24,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Ionicons name="sparkles" size={24} color={scoreColor} />
-        </View>
-      </View>
-
-      {/* Score bar */}
-      <View style={{ position: 'relative', height: 48, justifyContent: 'center' }}>
-        <View style={{ height: 2, backgroundColor: 'rgba(0,0,0,0.15)', width: '100%' }} />
-        <MotiView
-          from={{ left: '0%' }}
-          animate={{ left: `${score}%` as any }}
-          transition={{ type: 'timing', duration: 1500, delay: 300 }}
-          style={{
-            position: 'absolute',
-            width: 32,
-            height: 32,
-            backgroundColor: '#000',
-            borderRadius: 16,
-            borderWidth: 4,
-            borderColor: scoreColor,
-            alignItems: 'center',
-            justifyContent: 'center',
-            transform: [{ translateX: -16 }],
-          }}
-        >
-          <View style={{ width: 8, height: 8, backgroundColor: scoreColor, borderRadius: 4 }} />
-        </MotiView>
-      </View>
-
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
-        <Text style={{ color: '#000', fontWeight: '900', fontSize: 20 }}>{score}%</Text>
-        <Text
-          style={{
-            color: 'rgba(0,0,0,0.5)',
-            fontWeight: '800',
-            fontSize: 10,
-            textTransform: 'uppercase',
-            letterSpacing: 2,
-          }}
-        >
-          Optimization: {optimization}
-        </Text>
-      </View>
-
-      {summary && (
-        <View
-          style={{
-            backgroundColor: 'rgba(0,0,0,0.08)',
-            borderRadius: 16,
-            padding: 14,
-            marginTop: 14,
-          }}
-        >
-          <Text style={{ color: 'rgba(0,0,0,0.7)', fontSize: 13, fontWeight: '600', lineHeight: 18 }}>
-            {summary}
-          </Text>
-        </View>
-      )}
-    </View>
-  );
-};
-
-const TimelineItem = ({
-  action,
-  onAccept,
-  onSkip,
-  isAccepting,
-}: {
-  action: PlannedAction;
-  onAccept: (id: string) => void;
-  onSkip: (id: string) => void;
-  isAccepting: string | null;
-}) => {
-  const color = ACTION_COLORS[action.type] || Colors.electricBlue;
-  const icon = ACTION_ICONS[action.type] || 'flash';
-  const time = new Date(action.suggested_start_time);
-  const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
-  const [timePart, ampm] = timeStr.split(' ');
-
-  return (
-    <MotiView
-      from={{ opacity: 0, translateX: -20 }}
-      animate={{ opacity: 1, translateX: 0 }}
-      transition={{ type: 'timing', duration: 500 }}
-      style={{ flexDirection: 'row', marginBottom: 20 }}
-    >
-      {/* Time column */}
-      <View style={{ width: 72 }}>
-        <Text style={{ color: Colors.textDim, fontSize: 14, fontWeight: '900', letterSpacing: -0.5 }}>
-          {timePart}
-        </Text>
-        <Text
-          style={{
-            color: Colors.textDim,
-            fontSize: 9,
-            fontWeight: '800',
-            textTransform: 'uppercase',
-            opacity: 0.5,
-          }}
-        >
-          {ampm}
-        </Text>
-      </View>
-
-      {/* Card */}
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: '#111',
-          borderRadius: 24,
-          padding: 18,
-          borderWidth: 1,
-          borderColor: '#1a1a1a',
-          borderLeftWidth: 4,
-          borderLeftColor: color,
-        }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 10,
-                backgroundColor: color + '15',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: 10,
-              }}
-            >
-              <Ionicons name={icon as any} size={16} color={color} />
-            </View>
-            <View>
-              <Text style={{ color: '#fff', fontWeight: '900', fontSize: 17, letterSpacing: -0.3 }}>
-                {action.title}
-              </Text>
-              <Text style={{ color: Colors.textDim, fontSize: 11, fontWeight: '700' }}>
-                {action.duration_minutes}m · {action.type}
-              </Text>
-            </View>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              backgroundColor: color + '15',
-              paddingHorizontal: 8,
-              paddingVertical: 4,
-              borderRadius: 8,
-            }}
-          >
-            <Ionicons name="sparkles" size={10} color={color} style={{ marginRight: 3 }} />
-            <Text style={{ color, fontSize: 9, fontWeight: '900' }}>AI</Text>
-          </View>
-        </View>
-
-        {/* Reason */}
-        <View
-          style={{
-            backgroundColor: 'rgba(255,255,255,0.03)',
-            borderRadius: 14,
-            padding: 12,
-            marginTop: 12,
-            borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.05)',
-          }}
-        >
-          <Text style={{ color: Colors.textDim, fontSize: 12, lineHeight: 18, fontWeight: '500' }}>
-            {action.reason}
-          </Text>
-        </View>
-
-        {/* Actions */}
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-          <TouchableOpacity
-            onPress={() => onAccept(action.action_id)}
-            disabled={isAccepting === action.action_id}
-            activeOpacity={0.85}
-            style={{
-              flex: 1,
-              height: 46,
-              backgroundColor: '#fff',
-              borderRadius: 14,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {isAccepting === action.action_id ? (
-              <ActivityIndicator color="#000" size="small" />
-            ) : (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Ionicons name="checkmark-circle" size={18} color="#000" style={{ marginRight: 6 }} />
-                <Text style={{ color: '#000', fontWeight: '900', fontSize: 14 }}>Accept</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => onSkip(action.action_id)}
-            activeOpacity={0.85}
-            style={{
-              flex: 1,
-              height: 46,
-              borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.12)',
-              borderRadius: 14,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={{ color: '#fff', fontWeight: '900', fontSize: 14 }}>Skip</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </MotiView>
-  );
-};
-
-const EmptyState = ({ onGenerate, isLoading }: { onGenerate: () => void; isLoading: boolean }) => (
-  <MotiView
-    from={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ type: 'timing', duration: 600 }}
-    style={{
-      backgroundColor: '#111',
-      borderRadius: 28,
-      padding: 32,
-      alignItems: 'center',
-      borderWidth: 1,
-      borderColor: '#1a1a1a',
-    }}
-  >
-    <View
-      style={{
-        width: 72,
-        height: 72,
-        borderRadius: 24,
-        backgroundColor: Colors.electricBlue + '15',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 20,
-      }}
-    >
-      <Ionicons name="sparkles" size={36} color={Colors.electricBlue} />
-    </View>
-    <Text
-      style={{
-        color: '#fff',
-        fontSize: 20,
-        fontWeight: '900',
-        letterSpacing: -0.5,
-        marginBottom: 8,
-        textAlign: 'center',
-      }}
-    >
-      No recommendations yet
-    </Text>
-    <Text
-      style={{
-        color: Colors.textDim,
-        fontSize: 14,
-        fontWeight: '500',
-        textAlign: 'center',
-        lineHeight: 20,
-        marginBottom: 24,
-      }}
-    >
-      Log your health data in the Health tab, then generate AI-powered schedule suggestions.
-    </Text>
-    <TouchableOpacity
-      onPress={onGenerate}
-      disabled={isLoading}
-      activeOpacity={0.85}
-      style={{
-        backgroundColor: Colors.electricBlue,
-        borderRadius: 18,
-        height: 52,
-        paddingHorizontal: 28,
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexDirection: 'row',
-      }}
-    >
-      {isLoading ? (
-        <ActivityIndicator color="#000" size="small" />
-      ) : (
-        <>
-          <Ionicons name="flash" size={20} color="#000" style={{ marginRight: 8 }} />
-          <Text style={{ color: '#000', fontSize: 16, fontWeight: '900' }}>Generate Plan</Text>
-        </>
-      )}
-    </TouchableOpacity>
-  </MotiView>
-);
+import { ScreenContainer, TopHeader, HeroSection } from '../../src/components';
 
 export default function MyDayScreen() {
   const { user } = useAuth();
@@ -367,24 +16,19 @@ export default function MyDayScreen() {
   const [isAccepting, setIsAccepting] = useState<string | null>(null);
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
   const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<'overview' | 'timeline'>('overview');
 
   const displayName = user?.email?.split('@')[0] || 'User';
-  const greeting = (() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  })();
 
   const handleGenerate = async () => {
     setIsLoading(true);
     try {
       const state = {
-        energy_level: 'moderate',
+        energy_level: 'high',
         readiness: 'positive',
-        sleep_quality: 'Good',
-        heart_rate: 72,
-        sleep_duration: 7,
+        sleep_quality: 'Excellent',
+        heart_rate: 68,
+        sleep_duration: 8,
       };
       const result = await generateRecommendations(state);
       setRecommendations(result);
@@ -403,7 +47,7 @@ export default function MyDayScreen() {
       const action = recommendations.recommendations.find((r) => r.action_id === actionId);
       if (action) {
         await acceptAction(actionId, action as any);
-        Alert.alert('Scheduled ✅', `"${action.title}" has been added to your calendar.`);
+        Alert.alert('Scheduled ✅', `"${action.title}" added to your calendar.`);
         setDismissedIds((prev) => new Set(prev).add(actionId));
       }
     } catch (error: any) {
@@ -428,155 +72,247 @@ export default function MyDayScreen() {
   ) || [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
+    <ScreenContainer>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        style={{ flex: 1, paddingHorizontal: 16 }}
-        contentContainerStyle={{ paddingBottom: 100, paddingTop: 32 }}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.neonGreen} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFFFFF" />
         }
       >
-        {/* Greeting */}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-          <View>
-            <Text
-              style={{
-                color: Colors.textDim,
-                fontSize: 13,
-                fontWeight: '700',
-                textTransform: 'uppercase',
-                letterSpacing: 2,
-              }}
-            >
-              {greeting}
-            </Text>
-            <Text style={{ color: '#fff', fontWeight: '900', fontSize: 32, letterSpacing: -1, marginTop: 2 }}>
-              {displayName}
-            </Text>
+        {/* Reusable Top Header */}
+        <TopHeader badgeText="MENU" onBadgePress={handleGenerate} />
+
+        {/* Reusable Hero Section */}
+        <HeroSection
+          title={`Welcome ${displayName}`}
+          subtitle="Check your daily optimization and biometrics status"
+        />
+
+        {/* Big Numeric Callouts */}
+        <View style={styles.calloutGrid}>
+          <View style={styles.calloutRow}>
+            <View style={styles.calloutLabelBox}>
+              <Text style={styles.calloutLabel}>Energy score</Text>
+              <Text style={styles.calloutSubLabel}>Active status</Text>
+            </View>
+            <View style={styles.calloutValueBox}>
+              <Text style={styles.calloutNumber}>98</Text>
+              <Text style={styles.calloutUnit}>%</Text>
+            </View>
           </View>
-          <View
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 24,
-              backgroundColor: Colors.neonGreen + '15',
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 2,
-              borderColor: Colors.neonGreen + '30',
-            }}
+
+          <View style={styles.calloutHairline} />
+
+          <View style={styles.calloutRow}>
+            <View style={styles.calloutLabelBox}>
+              <Text style={styles.calloutLabel}>Optimization</Text>
+              <Text style={styles.calloutSubLabel}>Performance level</Text>
+            </View>
+            <View style={styles.calloutValueBox}>
+              <Text style={styles.calloutNumber}>94</Text>
+              <Text style={styles.calloutUnit}>%</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Horizontal Navigation Sub-tabs */}
+        <View style={styles.subTabBar}>
+          <TouchableOpacity
+            onPress={() => setActiveTab('overview')}
+            activeOpacity={0.8}
+            style={[styles.subTabItem, activeTab === 'overview' && styles.subTabActive]}
           >
-            <Text style={{ color: Colors.neonGreen, fontSize: 20, fontWeight: '900' }}>
-              {displayName.charAt(0).toUpperCase()}
+            <Text style={[styles.subTabText, activeTab === 'overview' && styles.subTabTextActive]}>
+              Overview
             </Text>
-          </View>
+          </TouchableOpacity>
         </View>
 
-        {/* Energy Score */}
-        <EnergyScore summary={recommendations?.health_summary || null} />
-
-        {/* Timeline Header */}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-          <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900', letterSpacing: -0.5 }}>
-            AI Timeline
-          </Text>
-          {recommendations && (
-            <TouchableOpacity
-              onPress={handleGenerate}
-              disabled={isLoading}
-              activeOpacity={0.7}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                backgroundColor: '#111',
-                paddingHorizontal: 14,
-                paddingVertical: 8,
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: '#1a1a1a',
-              }}
-            >
-              <Ionicons name="refresh" size={14} color={Colors.textDim} style={{ marginRight: 6 }} />
-              <Text style={{ color: Colors.textDim, fontSize: 12, fontWeight: '800' }}>Refresh</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* Recommendations */}
-        {visibleActions.length > 0 ? (
-          visibleActions.map((action) => (
-            <TimelineItem
-              key={action.action_id}
-              action={action}
-              onAccept={handleAccept}
-              onSkip={handleSkip}
-              isAccepting={isAccepting}
-            />
-          ))
-        ) : (
-          <EmptyState onGenerate={handleGenerate} isLoading={isLoading} />
-        )}
-
-        {/* Skipped Interventions */}
-        {recommendations && recommendations.skipped_interventions.length > 0 && (
-          <View style={{ marginTop: 20 }}>
-            <Text
-              style={{
-                color: Colors.textDim,
-                fontSize: 14,
-                fontWeight: '800',
-                textTransform: 'uppercase',
-                letterSpacing: 2,
-                marginBottom: 12,
-              }}
-            >
-              Skipped by AI
-            </Text>
-            {recommendations.skipped_interventions.map((skip, i) => (
-              <View
-                key={i}
-                style={{
-                  backgroundColor: '#111',
-                  borderRadius: 18,
-                  padding: 16,
-                  marginBottom: 8,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  borderWidth: 1,
-                  borderColor: '#1a1a1a',
-                }}
-              >
-                <View
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 10,
-                    backgroundColor: Colors.textDim + '15',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginRight: 12,
-                  }}
-                >
-                  <Ionicons
-                    name="remove-circle-outline"
-                    size={16}
-                    color={Colors.textDim}
-                  />
-                </View>
+        {/* Minimalist Editorial Table List */}
+        <View style={styles.editorialTable}>
+          {visibleActions.length > 0 ? (
+            visibleActions.map((action) => (
+              <View key={action.action_id} style={styles.tableRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14, textTransform: 'capitalize' }}>
-                    {skip.type}
-                  </Text>
-                  <Text style={{ color: Colors.textDim, fontSize: 12, marginTop: 2, fontWeight: '500' }}>
-                    {skip.reason}
-                  </Text>
+                  <Text style={styles.tableRowTitle}>{action.title}</Text>
+                  <Text style={styles.tableRowReason}>{action.reason}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', marginLeft: 12 }}>
+                  <Text style={styles.tableRowDuration}>{action.duration_minutes}m</Text>
+                  <TouchableOpacity
+                    onPress={() => handleAccept(action.action_id)}
+                    disabled={isAccepting === action.action_id}
+                    activeOpacity={0.7}
+                    style={styles.tableAcceptBtn}
+                  >
+                    {isAccepting === action.action_id ? (
+                      <ActivityIndicator color="#111111" size="small" />
+                    ) : (
+                      <Text style={styles.tableAcceptText}>Accept →</Text>
+                    )}
+                  </TouchableOpacity>
                 </View>
               </View>
-            ))}
-          </View>
-        )}
+            ))
+          ) : (
+            <View style={styles.emptyTableState}>
+              <Text style={styles.emptyText}>
+                {recommendations ? 'All interventions scheduled.' : 'No AI recommendations generated yet.'}
+              </Text>
+              <TouchableOpacity
+                onPress={handleGenerate}
+                disabled={isLoading}
+                activeOpacity={0.8}
+                style={styles.generateBtn}
+              >
+                {isLoading ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <Text style={styles.generateBtnText}>Generate AI Plan Now ↘</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
       </ScrollView>
-    </View>
+    </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollContent: {
+    paddingHorizontal: 24,
+    paddingTop: 56,
+    paddingBottom: 110,
+  },
+  calloutGrid: {
+    marginVertical: 16,
+  },
+  calloutRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  calloutLabelBox: {
+    flex: 1,
+  },
+  calloutLabel: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  calloutSubLabel: {
+    color: 'rgba(255, 255, 255, 0.5)',
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  calloutValueBox: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  calloutNumber: {
+    color: '#FFFFFF',
+    fontSize: 56,
+    fontWeight: '900',
+    letterSpacing: -2,
+  },
+  calloutUnit: {
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: 20,
+    fontWeight: '800',
+    marginLeft: 4,
+  },
+  calloutHairline: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  subTabBar: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.15)',
+    marginVertical: 16,
+  },
+  subTabItem: {
+    paddingVertical: 8,
+    marginRight: 24,
+  },
+  subTabActive: {
+    borderBottomWidth: 2,
+    borderBottomColor: '#FFFFFF',
+  },
+  subTabText: {
+    color: 'rgba(255, 255, 255, 0.5)',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  subTabTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '900',
+  },
+  editorialTable: {
+    marginVertical: 10,
+  },
+  tableRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  tableRowTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  tableRowReason: {
+    color: 'rgba(255, 255, 255, 0.6)',
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  tableRowDuration: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  tableAcceptBtn: {
+    marginTop: 6,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  tableAcceptText: {
+    color: '#111111',
+    fontSize: 11,
+    fontWeight: '900',
+  },
+  emptyTableState: {
+    paddingVertical: 20,
+    alignItems: 'center',
+  },
+  emptyText: {
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: 14,
+  },
+  generateBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  generateBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+});

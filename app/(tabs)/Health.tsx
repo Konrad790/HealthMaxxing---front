@@ -7,131 +7,116 @@ import {
   Alert,
   ActivityIndicator,
   TextInput,
+  StyleSheet,
 } from 'react-native';
-import { MotiView } from 'moti';
-import { Colors } from '../../src/constants/theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { syncHealthData, generateRecommendations, type HealthDataPayload } from '../../src/services/api';
+import { ScreenContainer, TopHeader, HeroSection } from '../../src/components';
 
 const SLEEP_QUALITY_OPTIONS = ['Poor', 'Fair', 'Good', 'Excellent'] as const;
-const SLEEP_QUALITY_COLORS: Record<string, string> = {
-  Poor: Colors.pink,
-  Fair: Colors.yellow,
-  Good: Colors.electricBlue,
-  Excellent: Colors.neonGreen,
-};
 
-const SLEEP_QUALITY_ICONS: Record<string, string> = {
-  Poor: 'sad-outline',
-  Fair: 'remove-circle-outline',
-  Good: 'happy-outline',
-  Excellent: 'sparkles',
-};
-
-const SliderTrack = ({
+// --- Range Slider Component ---
+const CustomRangeSlider = ({
   value,
   min,
   max,
-  step,
-  onValueChange,
-  color,
-  label,
+  step = 0.5,
   unit,
-  icon,
+  onValueChange,
 }: {
   value: number;
   min: number;
   max: number;
-  step: number;
-  onValueChange: (v: number) => void;
-  color: string;
-  label: string;
+  step?: number;
   unit: string;
-  icon: string;
+  onValueChange: (val: number) => void;
 }) => {
-  const steps = Math.round((max - min) / step);
-  const filledSteps = Math.round((value - min) / step);
-  const progress = (value - min) / (max - min);
+  const [trackWidth, setTrackWidth] = useState(0);
+
+  const handleTouch = (evt: any) => {
+    if (!trackWidth) return;
+    const touchX = evt.nativeEvent.locationX;
+    const ratio = Math.max(0, Math.min(1, touchX / trackWidth));
+    const rawVal = min + ratio * (max - min);
+    const steppedVal = Math.round(rawVal / step) * step;
+    onValueChange(parseFloat(steppedVal.toFixed(1)));
+  };
+
+  const percentage = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
 
   return (
-    <MotiView
-      from={{ opacity: 0, translateY: 20 }}
-      animate={{ opacity: 1, translateY: 0 }}
-      transition={{ type: 'timing', duration: 500 }}
-      style={{
-        backgroundColor: '#111',
-        borderRadius: 28,
-        padding: 24,
-        marginBottom: 14,
-        borderWidth: 1,
-        borderColor: '#1a1a1a',
-      }}
-    >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 14,
-              backgroundColor: color + '15',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginRight: 12,
-            }}
-          >
-            <Ionicons name={icon as any} size={20} color={color} />
-          </View>
-          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800', letterSpacing: -0.3 }}>
-            {label}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-          <Text style={{ color, fontSize: 28, fontWeight: '900', letterSpacing: -1 }}>
-            {value}
-          </Text>
-          <Text style={{ color: Colors.textDim, fontSize: 12, fontWeight: '700', marginLeft: 4 }}>
-            {unit}
-          </Text>
-        </View>
+    <View style={sliderStyles.container}>
+      <View
+        style={sliderStyles.trackBg}
+        onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+        onTouchStart={handleTouch}
+        onTouchMove={handleTouch}
+      >
+        <View style={[sliderStyles.trackFill, { width: `${percentage}%` }]} />
+        <View style={[sliderStyles.thumb, { left: `${Math.min(94, Math.max(2, percentage))}%` }]} />
       </View>
-
-      {/* Custom segmented slider */}
-      <View style={{ flexDirection: 'row', gap: 3 }}>
-        {Array.from({ length: steps }, (_, i) => {
-          const isFilled = i < filledSteps;
-          return (
-            <TouchableOpacity
-              key={i}
-              onPress={() => onValueChange(min + (i + 1) * step)}
-              activeOpacity={0.7}
-              style={{
-                flex: 1,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: isFilled ? color : '#222',
-              }}
-            />
-          );
-        })}
+      <View style={sliderStyles.labelsRow}>
+        <Text style={sliderStyles.minMaxText}>{min} {unit}</Text>
+        <Text style={sliderStyles.minMaxText}>{max} {unit}</Text>
       </View>
-
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-        <Text style={{ color: Colors.textDim, fontSize: 10, fontWeight: '700' }}>{min}</Text>
-        <Text style={{ color: Colors.textDim, fontSize: 10, fontWeight: '700' }}>{max}</Text>
-      </View>
-    </MotiView>
+    </View>
   );
 };
 
+const sliderStyles = StyleSheet.create({
+  container: {
+    marginVertical: 10,
+    width: '100%',
+  },
+  trackBg: {
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  trackFill: {
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#FFFFFF',
+    position: 'absolute',
+    left: 0,
+  },
+  thumb: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    position: 'absolute',
+    top: -5,
+    marginLeft: -12,
+    borderWidth: 3,
+    borderColor: '#5fc039',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  labelsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  minMaxText: {
+    color: 'rgba(255, 255, 255, 0.5)',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+});
+
 export default function HealthInputScreen() {
-  const [sleepDuration, setSleepDuration] = useState(7);
+  const [sleepDuration, setSleepDuration] = useState(7.5);
   const [sleepQuality, setSleepQuality] = useState<typeof SLEEP_QUALITY_OPTIONS[number]>('Good');
-  const [heartRate, setHeartRate] = useState(72);
-  const [bloodSugar, setBloodSugar] = useState('');
+  const [heartRate, setHeartRate] = useState(68);
+  const [bloodSugar, setBloodSugar] = useState('95');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -143,8 +128,7 @@ export default function HealthInputScreen() {
         blood_sugar: bloodSugar ? parseFloat(bloodSugar) : null,
       };
       await syncHealthData(payload);
-      setSubmitted(true);
-      Alert.alert('Success ✨', 'Health data synced successfully!');
+      Alert.alert('Success ✨', 'Biometrics data synced!');
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to sync health data.');
     } finally {
@@ -161,12 +145,12 @@ export default function HealthInputScreen() {
         heart_rate: heartRate,
         blood_sugar: bloodSugar ? parseFloat(bloodSugar) : null,
         energy_level: sleepQuality === 'Excellent' ? 'high' : sleepQuality === 'Good' ? 'moderate' : 'low',
-        readiness: sleepDuration >= 7 && heartRate < 80 ? 'positive' : 'negative',
+        readiness: sleepDuration >= 7 && heartRate < 75 ? 'positive' : 'negative',
       };
       const result = await generateRecommendations(state);
       Alert.alert(
-        'AI Recommendations 🤖',
-        `${result.health_summary}\n\n${result.recommendations.length} suggestions generated for today.`
+        'Gemini Interventions 🤖',
+        `${result.health_summary}\n\n${result.recommendations.length} action steps generated.`
       );
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to generate recommendations.');
@@ -176,269 +160,276 @@ export default function HealthInputScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
+    <ScreenContainer>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        style={{ flex: 1, paddingHorizontal: 16 }}
-        contentContainerStyle={{ paddingBottom: 100, paddingTop: 32 }}
+        contentContainerStyle={styles.scrollContent}
       >
-        <Text
-          style={{
-            color: '#fff',
-            fontWeight: '900',
-            fontSize: 32,
-            letterSpacing: -1,
-            marginBottom: 6,
-            marginTop: 8,
-          }}
-        >
-          Health Check-In
-        </Text>
-        <Text
-          style={{
-            color: Colors.textDim,
-            fontSize: 14,
-            fontWeight: '600',
-            marginBottom: 28,
-          }}
-        >
-          Log your current state to get personalized AI recommendations
-        </Text>
+        {/* Reusable Top Header */}
+        <TopHeader badgeText="CHECK" />
 
-        {/* Sleep Duration */}
-        <SliderTrack
-          value={sleepDuration}
-          min={0}
-          max={12}
-          step={0.5}
-          onValueChange={setSleepDuration}
-          color={Colors.electricBlue}
-          label="Sleep Duration"
-          unit="hours"
-          icon="moon"
+        {/* Reusable Hero Section */}
+        <HeroSection
+          title="Biometrics check-in"
+          subtitle="Sync or record daily parameters using range sliders"
         />
 
-        {/* Heart Rate */}
-        <SliderTrack
-          value={heartRate}
-          min={40}
-          max={120}
-          step={2}
-          onValueChange={setHeartRate}
-          color={Colors.pink}
-          label="Heart Rate"
-          unit="bpm"
-          icon="heart"
-        />
 
-        {/* Sleep Quality */}
-        <MotiView
-          from={{ opacity: 0, translateY: 20 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: 'timing', duration: 500, delay: 200 }}
-          style={{
-            backgroundColor: '#111',
-            borderRadius: 28,
-            padding: 24,
-            marginBottom: 14,
-            borderWidth: 1,
-            borderColor: '#1a1a1a',
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 14,
-                backgroundColor: SLEEP_QUALITY_COLORS[sleepQuality] + '15',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: 12,
-              }}
-            >
-              <Ionicons name="bed-outline" size={20} color={SLEEP_QUALITY_COLORS[sleepQuality]} />
+        {/* Action Buttons */}
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            onPress={handleSubmit}
+            disabled={isSubmitting}
+            activeOpacity={0.8}
+            style={styles.syncBtn}
+          >
+            {isSubmitting ? (
+              <ActivityIndicator color="#111111" size="small" />
+            ) : (
+              <Text style={styles.syncBtnText}>Sync Metrics</Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={handleGenerateRecommendations}
+            disabled={isGenerating}
+            activeOpacity={0.8}
+            style={styles.aiBtn}
+          >
+            {isGenerating ? (
+              <ActivityIndicator color="#FFFFFF" size="small" />
+            ) : (
+              <Text style={styles.aiBtnText}>Fix my plan</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+
+        {/* Callout Metrics */}
+        <View style={styles.calloutGrid}>
+          <View style={styles.calloutRow}>
+            <Text style={styles.calloutLabel}>Sleep Duration</Text>
+            <View style={styles.calloutValueBox}>
+              <Text style={styles.calloutNumber}>{sleepDuration}</Text>
+              <Text style={styles.calloutUnit}>hrs</Text>
             </View>
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800', letterSpacing: -0.3 }}>
-              Sleep Quality
-            </Text>
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {SLEEP_QUALITY_OPTIONS.map((quality) => {
-              const isActive = sleepQuality === quality;
-              const color = SLEEP_QUALITY_COLORS[quality];
-              return (
+          <View style={styles.calloutHairline} />
+
+          <View style={styles.calloutRow}>
+            <Text style={styles.calloutLabel}>Resting Heart Rate</Text>
+            <View style={styles.calloutValueBox}>
+              <Text style={styles.calloutNumber}>{heartRate}</Text>
+              <Text style={styles.calloutUnit}>bpm</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Hairline Editorial List Table with Range Sliders */}
+        <View style={styles.tableList}>
+          {/* Sleep Duration Range Slider */}
+          <View style={styles.tableRow}>
+            <View style={styles.tableRowHeader}>
+              <Text style={styles.tableLabel}>Sleep Duration</Text>
+              <Text style={styles.tableValue}>{sleepDuration} hrs</Text>
+            </View>
+            <CustomRangeSlider
+              value={sleepDuration}
+              min={0}
+              max={12}
+              step={0.5}
+              unit="hrs"
+              onValueChange={setSleepDuration}
+            />
+          </View>
+
+          {/* Heart Rate Range Slider */}
+          <View style={styles.tableRow}>
+            <View style={styles.tableRowHeader}>
+              <Text style={styles.tableLabel}>Heart Rate</Text>
+              <Text style={styles.tableValue}>{heartRate} bpm</Text>
+            </View>
+            <CustomRangeSlider
+              value={heartRate}
+              min={40}
+              max={140}
+              step={1}
+              unit="bpm"
+              onValueChange={setHeartRate}
+            />
+          </View>
+
+          {/* Sleep Quality */}
+          <View style={styles.tableRow}>
+            <View style={styles.tableRowHeader}>
+              <Text style={styles.tableLabel}>Sleep Quality</Text>
+              <Text style={styles.tableValue}>{sleepQuality}</Text>
+            </View>
+            <View style={styles.sliderPills}>
+              {SLEEP_QUALITY_OPTIONS.map((opt) => (
                 <TouchableOpacity
-                  key={quality}
-                  onPress={() => setSleepQuality(quality)}
-                  activeOpacity={0.8}
-                  style={{
-                    flex: 1,
-                    paddingVertical: 14,
-                    borderRadius: 16,
-                    backgroundColor: isActive ? color : '#1a1a1a',
-                    alignItems: 'center',
-                    borderWidth: 1,
-                    borderColor: isActive ? color : '#222',
-                  }}
+                  key={opt}
+                  onPress={() => setSleepQuality(opt)}
+                  activeOpacity={0.7}
+                  style={[styles.pillOption, sleepQuality === opt && styles.pillOptionActive]}
                 >
-                  <Ionicons
-                    name={SLEEP_QUALITY_ICONS[quality] as any}
-                    size={20}
-                    color={isActive ? '#000' : Colors.textDim}
-                    style={{ marginBottom: 4 }}
-                  />
-                  <Text
-                    style={{
-                      color: isActive ? '#000' : Colors.textDim,
-                      fontSize: 10,
-                      fontWeight: '800',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    {quality}
+                  <Text style={[styles.pillText, sleepQuality === opt && styles.pillTextActive]}>
+                    {opt}
                   </Text>
                 </TouchableOpacity>
-              );
-            })}
-          </View>
-        </MotiView>
-
-        {/* Blood Sugar (Optional) */}
-        <MotiView
-          from={{ opacity: 0, translateY: 20 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: 'timing', duration: 500, delay: 300 }}
-          style={{
-            backgroundColor: '#111',
-            borderRadius: 28,
-            padding: 24,
-            marginBottom: 14,
-            borderWidth: 1,
-            borderColor: '#1a1a1a',
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 14,
-                backgroundColor: Colors.neonGreen + '15',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: 12,
-              }}
-            >
-              <Ionicons name="water-outline" size={20} color={Colors.neonGreen} />
-            </View>
-            <View>
-              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800', letterSpacing: -0.3 }}>
-                Blood Sugar
-              </Text>
-              <Text style={{ color: Colors.textDim, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 }}>
-                Optional
-              </Text>
+              ))}
             </View>
           </View>
 
-          <View
-            style={{
-              backgroundColor: '#1a1a1a',
-              borderRadius: 16,
-              paddingHorizontal: 20,
-              paddingVertical: 14,
-              flexDirection: 'row',
-              alignItems: 'center',
-              borderWidth: 1,
-              borderColor: '#222',
-            }}
-          >
-            <TextInput
-              value={bloodSugar}
-              onChangeText={setBloodSugar}
-              placeholder="e.g. 95"
-              placeholderTextColor="#333"
-              keyboardType="numeric"
-              style={{
-                flex: 1,
-                color: '#fff',
-                fontSize: 24,
-                fontWeight: '900',
-                letterSpacing: -0.5,
-              }}
-            />
-            <Text style={{ color: Colors.textDim, fontSize: 14, fontWeight: '700' }}>
-              mg/dL
-            </Text>
+          {/* Blood Sugar */}
+          <View style={styles.tableRow}>
+            <View style={styles.tableRowHeader}>
+              <Text style={styles.tableLabel}>Blood Sugar (mg/dL)</Text>
+              <TextInput
+                value={bloodSugar}
+                onChangeText={setBloodSugar}
+                placeholder="95"
+                placeholderTextColor="rgba(255, 255, 255, 0.4)"
+                keyboardType="numeric"
+                style={styles.inlineInput}
+              />
+            </View>
           </View>
-        </MotiView>
-
-        {/* Submit Button */}
-        <TouchableOpacity
-          onPress={handleSubmit}
-          disabled={isSubmitting}
-          activeOpacity={0.85}
-          style={{
-            backgroundColor: Colors.neonGreen,
-            borderRadius: 22,
-            height: 62,
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: 10,
-            shadowColor: Colors.neonGreen,
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 12,
-          }}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator color="#000" size="small" />
-          ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Ionicons name="cloud-upload-outline" size={22} color="#000" style={{ marginRight: 10 }} />
-              <Text style={{ color: '#000', fontSize: 17, fontWeight: '900', letterSpacing: -0.3 }}>
-                Sync Health Data
-              </Text>
-            </View>
-          )}
-        </TouchableOpacity>
-
-        {/* Generate AI Recommendations */}
-        <TouchableOpacity
-          onPress={handleGenerateRecommendations}
-          disabled={isGenerating}
-          activeOpacity={0.85}
-          style={{
-            backgroundColor: '#111',
-            borderRadius: 22,
-            height: 62,
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: 12,
-            borderWidth: 1.5,
-            borderColor: Colors.electricBlue + '40',
-          }}
-        >
-          {isGenerating ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <ActivityIndicator color={Colors.electricBlue} size="small" style={{ marginRight: 10 }} />
-              <Text style={{ color: Colors.electricBlue, fontSize: 15, fontWeight: '800' }}>
-                AI is analyzing...
-              </Text>
-            </View>
-          ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Ionicons name="sparkles" size={22} color={Colors.electricBlue} style={{ marginRight: 10 }} />
-              <Text style={{ color: Colors.electricBlue, fontSize: 17, fontWeight: '900', letterSpacing: -0.3 }}>
-                Get AI Recommendations
-              </Text>
-            </View>
-          )}
-        </TouchableOpacity>
+        </View>
       </ScrollView>
-    </View>
+    </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollContent: {
+    paddingHorizontal: 24,
+    paddingTop: 56,
+    paddingBottom: 110,
+  },
+  calloutGrid: {
+    marginVertical: 16,
+  },
+  calloutRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  calloutLabel: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '800',
+  },
+  calloutValueBox: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  calloutNumber: {
+    color: '#FFFFFF',
+    fontSize: 48,
+    fontWeight: '900',
+    letterSpacing: -1.5,
+  },
+  calloutUnit: {
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: 18,
+    fontWeight: '800',
+    marginLeft: 4,
+  },
+  calloutHairline: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  tableList: {
+    marginVertical: 10,
+  },
+  tableRow: {
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  tableRowHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  tableLabel: {
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  tableValue: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  sliderPills: {
+    flexDirection: 'row',
+    gap: 6,
+    flexWrap: 'wrap',
+    marginTop: 6,
+  },
+  pillOption: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  pillOptionActive: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
+  },
+  pillText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  pillTextActive: {
+    color: '#111111',
+    fontWeight: '900',
+  },
+  inlineInput: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '900',
+    textAlign: 'right',
+    minWidth: 60,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginVertical: 16,
+  },
+  syncBtn: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 14,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  syncBtnText: {
+    color: '#111111',
+    fontSize: 14,
+    fontWeight: '900',
+  },
+  aiBtn: {
+    flex: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    paddingVertical: 14,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  aiBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+});
